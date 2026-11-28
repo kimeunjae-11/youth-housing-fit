@@ -114,7 +114,8 @@ def rank_notices(notices, judgments, preferences, weights=None, today=None):
         if item.get('notice_status') == 'closed':
             group = 'closed'
         elif group == 'eligible' and not accepting:
-            group = 'needs_review'  # 적격이어도 접수가 닫혔다면 추천에서 제외
+            if item.get('notice_status') != 'upcoming':
+                group = 'needs_review'
         score, breakdown, reasons = _score(item, preferences, weights, today) if group == 'eligible' else (None, {}, [])
         groups[group].append({**item, 'eligibility_status': status or 'not_evaluated', 'recommendation_score': score,
                               'score_breakdown': breakdown, 'recommendation_reasons': reasons, 'accepting': accepting})
