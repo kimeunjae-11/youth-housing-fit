@@ -18,7 +18,8 @@ function excludedSummary(result) {
 
 /**
  * 맞춤 추천 TOP 3
- * 자격 판정이 충족이고 지금 접수 중인 공고만 점수 순으로 보여준다. 아래 참고용 목록과 섞이지 않게 따로 묶는다.
+ * 순서와 구성은 백엔드가 정한다. top3_status 가 'needs_review' 인 공고는 '확인 필요' 표시와 확인할 항목(review_items)을 함께 보여준다.
+ * 아래 참고용 목록과 섞이지 않게 따로 묶는다.
  * @param {{ state: { status: 'idle' | 'loading' | 'success' | 'error', result?: object, message?: string },
  *           weights: Record<string, number>, onRetry: () => void, onEdit: () => void, referenceCount: number }} props
  */
@@ -29,6 +30,7 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
 
   const top3 = state.result?.top3 ?? []
   const summary = state.status === 'success' ? excludedSummary(state.result) : null
+  const reviewCount = top3.filter((notice) => notice.top3_status === 'needs_review').length
   const toReference = () => document.getElementById('reference')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 
   return (
@@ -38,7 +40,12 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
           <h2 id="top3-heading" className="text-[20px] font-bold">
             추천 TOP 3
           </h2>
-          <p className="text-[13px] text-fit-muted">자격을 충족하고 접수 중이거나 접수 예정인 공고만 골랐어요 · 원 안 숫자는 항목별 점수, 오른쪽은 가중평균</p>
+          <p className="text-[13px] text-fit-muted">
+            {reviewCount > 0
+              ? '접수 중·예정 공고 중 기본 조건 충족 공고를 먼저, 부족하면 확인이 필요한 공고로 채웠어요'
+              : '기본 조건을 충족하고 접수 중이거나 접수 예정인 공고만 골랐어요'}
+            {' · 원 안 숫자는 항목별 점수, 오른쪽은 가중평균'}
+          </p>
         </div>
         {referenceCount > 0 && (
           <a href="#reference" className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-fit-deep underline-offset-4 hover:underline">
@@ -75,7 +82,7 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
               <span className="block">공고가 없어요</span>
             </h3>
             <p className="mt-3 text-[16px] leading-[1.7] text-fit-muted">
-              TOP 3는 자격을 충족하고 접수 중이거나 접수 예정인 공고만 골라요. 지금 연결된 공고 중에는 해당하는 공고가 없어요.
+              TOP 3는 접수 중이거나 접수 예정인 공고 중 입력한 조건에 맞는 공고로 골라요. 지금 연결된 공고 중에는 해당하는 공고가 없어요.
             </p>
             {summary && (
               <p className="mt-4 inline-flex rounded-full bg-fit-line px-3 py-1.5 text-[14px] font-semibold text-fit-muted">
@@ -112,6 +119,7 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
             ))}
           </ol>
           <p className="mt-3.5 text-[13px] text-fit-muted">
+            {reviewCount > 0 && '확인 필요 공고는 기본 조건 충족 여부를 아직 정할 수 없는 공고예요. 펼쳐서 확인할 항목을 보세요. '}
             점수는 항목별 0~100점의 가중평균이에요. 공고에 정보가 없는 항목은 0점이 아니라 계산에서 빠져요. 최종 자격은 공고문에서 확인하세요.
           </p>
         </>

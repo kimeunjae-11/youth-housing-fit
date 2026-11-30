@@ -6,12 +6,10 @@ import ListingCard from '../components/recommend/ListingCard.jsx'
 import { LISTING_GRID } from '../components/recommend/listingGrid.js'
 import TopRecommendations from '../components/recommend/TopRecommendations.jsx'
 import { card, sectionLabel, serifTitle } from '../components/ui.js'
-import { REGION_OPTIONS } from '../constants/condition.js'
+import { REGION_OPTIONS, RENTAL_PREFERENCE_OPTIONS } from '../constants/condition.js'
 import { formatDate } from '../utils/format.js'
 import { SCORE_LABELS } from '../utils/scoreLabels.js'
 import { buildRankingInput } from '../utils/rankingInput.js'
-
-const FALLBACK_ERROR_MESSAGE = '추천 공고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
 
 // 값이 null(미확인·공고 예정)인 공고는 정렬에서 맨 뒤로 보낸다
 const byNullsLast = (a, b, compare) => {
@@ -43,7 +41,7 @@ const SORT_OPTIONS = [
 
 function getHeading(status, count) {
   if (status === 'loading') {
-    return { title: '맞는 공고를 찾고 있어요', subtitle: '입력하신 조건으로 오산시 공고를 확인하는 중입니다.' }
+    return { title: '맞는 공고를 찾고 있어요', subtitle: '입력하신 조건으로 경기 남부 공고를 확인하는 중입니다.' }
   }
   if (status === 'error') {
     return { title: '공고를 불러오지 못했어요', subtitle: '조건은 그대로 두었으니 다시 시도해 보세요.' }
@@ -54,7 +52,7 @@ function getHeading(status, count) {
   // 자격 판정과 별개인 지역·월세 탐색 결과다. '신청 가능'으로 보이는 문구는 쓰지 않는다.
   return {
     title: '내 조건에 맞는 추천 주택',
-    subtitle: '자격을 충족하고 접수 중인 공고 중, 내가 고른 우선순위로 매긴 점수가 높은 순서예요.',
+    subtitle: '접수 중이거나 접수 예정인 공고를 내가 고른 우선순위로 점수를 매겨 보여줘요.',
   }
 }
 
@@ -70,21 +68,26 @@ function RecommendContent({ condition }) {
   const [rankingAttempt, setRankingAttempt] = useState(0)
   const rankingWeights = useMemo(() => buildRankingInput(condition).weights, [condition])
   const { status, message } = rankingState
-const data = { dataDate: '2026-11-27' }
 
 const items = useMemo(() => {
   const result = rankingState.result
 
   if (!result) return []
 
+  // TOP 3에 들어가지 않은 공고. 왜 빠졌는지를 카드 안내 문장으로 붙인다.
   const groups = [
-    ...result.needs_review,
-    ...result.ineligible,
-    ...result.unverified,
-    ...result.closed
+    ...(result.needs_review ?? []).map((notice) => [
+      notice,
+      notice.review_items?.length
+        ? `확인 필요: ${notice.review_items.join(', ')}`
+        : '공고문에서 세부 자격 확인이 필요해요.',
+    ]),
+    ...(result.ineligible ?? []).map((notice) => [notice, '입력한 조건으로는 기본 조건 미충족 항목이 있어요.']),
+    ...(result.unverified ?? []).map((notice) => [notice, '이 공고의 청년 자격 기준은 아직 판정하지 않았어요.']),
+    ...(result.closed ?? []).map((notice) => [notice, '접수가 마감된 공고예요.']),
   ]
 
-  return groups.map((notice) => ({
+  return groups.map(([notice, reason]) => ({
     id: notice.id,
     name: notice.name,
     address: notice.address ?? notice.region,
@@ -103,7 +106,8 @@ const items = useMemo(() => {
     }[notice.notice_status] ?? '확인 필요',
     noticeUrl: notice.notice_url,
     cautions: [
-      '실제 신청 자격 및 적용 임대조건은 추가 확인이 필요해요.'
+      reason,
+      '최종 자격과 적용 임대조건은 공고문에서 확인이 필요해요.'
     ]
   }))
 }, [rankingState.result])
@@ -171,6 +175,10 @@ const items = useMemo(() => {
 
   const { title, subtitle } = getHeading(status, items?.length)
   const regionLabel = REGION_OPTIONS.find((option) => option.value === condition.region)?.label
+  // '공공임대 단지 (행복주택·통합공공임대)' → '공공임대 단지'. 상관없음이면 칩에서 뺀다
+  const rentalLabel = condition.rental_preference
+    ? RENTAL_PREFERENCE_OPTIONS.find((option) => option.value === condition.rental_preference)?.label.split(' (')[0]
+    : null
   // 가중치가 있는 항목만 큰 순서로 (우선순위를 고르지 않았으면 기본 가중치)
   const weightChips = Object.entries(rankingWeights)
     .filter(([key, weight]) => weight > 0 && SCORE_LABELS[key])
@@ -189,7 +197,7 @@ const items = useMemo(() => {
         <div>
           <p className="mb-2 text-[13px] text-fit-muted">내 조건 · 우선순위 가중치</p>
           <ul className="flex flex-wrap gap-1.5">
-            <li className={chip}>행복주택{regionLabel && ` · ${regionLabel}`}</li>
+            <li className={chip}>{[rentalLabel, regionLabel].filter(Boolean).join(' · ')}</li>
             {condition.max_rent != null && <li className={chip}>월 임대료 {condition.max_rent.toLocaleString('ko-KR')}만원 이하</li>}
             {weightChips.map(([key, weight], index) => (
               <li key={key} className={chip}>
@@ -231,7 +239,7 @@ const items = useMemo(() => {
             bordered
             message={
               condition.region !== 'all'
-                ? '선택한 지역에 맞는 공고가 없어요. 공고 데이터에 동 정보가 아직 없을 수 있으니 희망 지역을 "오산시 전체"로 바꿔 보세요.'
+                ? '선택한 지역에 맞는 공고가 없어요. 희망 지역을 "경기 남부 전체"로 바꿔 보세요.'
                 : condition.max_rent != null
                   ? '조건에 맞는 공고가 없어요. 월 임대료 상한을 높이거나 다른 조건으로 다시 찾아보세요.'
                   : '조건에 맞는 공고가 없어요. 다른 조건으로 다시 찾아보세요.'
@@ -251,7 +259,7 @@ const items = useMemo(() => {
                   참고용 공고 <span className="text-fit-deep">{items.length}건</span>
                 </h2>
                 <p className="mt-1.5 text-[15px] leading-[1.6] text-fit-muted">
-                  지역과 월 임대료 상한으로만 골랐어요. 자격 충족이나 현재 신청 가능을 뜻하지 않아요.
+                  TOP 3에 들어가지 않은 공고예요. 공고마다 빠진 이유를 함께 적어 두었어요.
                 </p>
               </div>
               {sortSelect}
@@ -282,7 +290,7 @@ const items = useMemo(() => {
               ))}
             </div>
             <p className="border-t border-fit-line px-3.5 pb-5 pt-3.5 text-[13px] text-fit-muted">
-              금액은 공고의 요약 기준값이에요. 공고 데이터 기준일 {formatDate(data.dataDate)}
+              금액은 내 계층에 맞는 임대조건 중 하나를 보여준 참고값이에요. 공고 데이터 기준일 {formatDate(rankingState.result?.data_date ?? '2026-11-27')}
             </p>
           </section>
         )}
