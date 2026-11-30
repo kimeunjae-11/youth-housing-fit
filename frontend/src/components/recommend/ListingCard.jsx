@@ -25,8 +25,8 @@ export default function ListingCard({ listing, isLowestRent, budgetWon = null })
   } = listing
 
   // 사용자에게 적용되는 임대료가 확인된 경우에만 확정 금액처럼 보여준다.
-  // 확인 전에는 요약 참고 가격이라고 밝히고, 참고 가격조차 없으면 공고 예정으로 표시한다.
-  let rentText = '공고 예정'
+  // 확인 전에는 요약 참고 가격이라고 밝히고, 참고 가격조차 없으면 미확인으로 표시한다.
+  let rentText = '미확인'
   if (applicableRent != null) rentText = formatKrw(applicableRent)
   else if (referenceRent != null) rentText = formatKrw(referenceRent)
   const rentIsReference = applicableRent == null && referenceRent != null
@@ -72,7 +72,7 @@ export default function ListingCard({ listing, isLowestRent, budgetWon = null })
       <p className="font-bold md:text-right">
         <span className="font-normal text-fit-muted md:sr-only">월 임대료 </span>
         {rentText}
-        {(rentIsReference || priceLabel) && (
+        {rentIsReference && (
           <span className="mt-0.5 block text-[12px] font-normal leading-[1.4] text-fit-muted">{priceLabel || '참고 가격'}</span>
         )}
       </p>

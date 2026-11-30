@@ -1,3 +1,4 @@
+import { VerdictIcon } from '../result/EligibilityTable.jsx'
 import { daysUntil, formatDate, formatKrw } from '../../utils/format.js'
 import { focusRing } from '../ui.js'
 import { SCORE_LABELS } from '../../utils/scoreLabels.js'
@@ -65,7 +66,10 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
     recommendation_score: score,
     score_breakdown: breakdown,
     recommendation_reasons: reasons = [],
+    top3_status: top3Status,
+    review_items: reviewItems = [],
   } = notice
+  const needsReview = top3Status === 'needs_review'
   const rows = scoreRows(breakdown, weights)
   const remaining = dday(end)
   const detailId = `notice-detail-${id}`
@@ -89,6 +93,12 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
           {String(rank).padStart(2, '0')}
         </p>
         <div className="min-w-0 flex-[1_1_260px] border-fit-line sm:border-l sm:pl-7">
+          {needsReview && (
+            <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-fit-champagne px-2.5 py-1 text-[13px] font-semibold text-fit-deep">
+              <VerdictIcon verdict="unknown" />
+              확인 필요
+            </p>
+          )}
           <h3 id={`notice-${id}`} className="break-keep text-[19px] font-bold">
             {name}
           </h3>
@@ -148,6 +158,16 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
               </div>
             ))}
           </dl>
+          {needsReview && (
+            <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1.5 px-5 text-[14px]">
+              <p className="font-semibold text-fit-deep">공고문에서 확인할 항목</p>
+              <ul className="list-disc pl-5 text-fit-ink">
+                {(reviewItems.length > 0 ? reviewItems : ['세부 자격 조건']).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
           {reasons.length > 0 && (
             <ul aria-label="추천 이유" className="flex min-w-0 flex-[1_1_260px] flex-col gap-1.5 px-5 text-[14px]">
               {reasons.map((reason) => (

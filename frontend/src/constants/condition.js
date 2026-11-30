@@ -35,24 +35,24 @@ export const RENTAL_PREFERENCE_OPTIONS = [
   { value: '', label: '상관없음' },
 ]
 
-// 동 단위 지역은 공고 데이터에 동 정보(district)가 아직 없어 항상 0건이 나온다.
-// 데이터가 채워지기 전까지 선택하지 못하게 막아 둔다. (disabled: true 를 지우면 다시 열림)
+// 공고 데이터(data/gyeonggi-south-notices.json 지역현황, 2026-11-27)에 접수 중·예정 공고가 있는 시만 고를 수 있다.
+// 공고가 없거나 아직 수록하지 않은 시는 0건이 나오므로 막아 둔다. (disabled 를 지우면 다시 열림)
 export const REGION_OPTIONS = [
   { value: 'all', label: '경기 남부 전체' },
-  { value: '경기 오산시', label: '오산시' },
   { value: '경기 수원시', label: '수원시' },
-  { value: '경기 평택시', label: '평택시' },
-  { value: '경기 이천시', label: '이천시' },
   { value: '경기 안양시', label: '안양시' },
   { value: '경기 의왕시', label: '의왕시' },
-  { value: '경기 안산시', label: '안산시' },
-  { value: '경기 안성시', label: '안성시' },
-  { value: '경기 화성시', label: '화성시' },
-  { value: '경기 용인시', label: '용인시' },
-  { value: '경기 성남시', label: '성남시' },
-  { value: '경기 군포시', label: '군포시' },
-  { value: '경기 광명시', label: '광명시' },
-  { value: '경기 시흥시', label: '시흥시' },
+  { value: '경기 이천시', label: '이천시' },
+  { value: '경기 평택시', label: '평택시' },
+  { value: '경기 오산시', label: '오산시 (현재 공고 없음)', disabled: true },
+  { value: '경기 안성시', label: '안성시 (현재 공고 없음)', disabled: true },
+  { value: '경기 안산시', label: '안산시 (준비 중)', disabled: true },
+  { value: '경기 화성시', label: '화성시 (준비 중)', disabled: true },
+  { value: '경기 용인시', label: '용인시 (준비 중)', disabled: true },
+  { value: '경기 성남시', label: '성남시 (준비 중)', disabled: true },
+  { value: '경기 군포시', label: '군포시 (준비 중)', disabled: true },
+  { value: '경기 광명시', label: '광명시 (준비 중)', disabled: true },
+  { value: '경기 시흥시', label: '시흥시 (준비 중)', disabled: true },
 ]
 
 // 희망 조건 우선순위: 순위(1~3)마다 아래 항목 중 하나를 고른다. (선택 입력)
