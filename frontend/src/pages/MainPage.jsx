@@ -31,7 +31,7 @@ const TABS = [
     id: 'top3',
     label: '02 추천 주택 TOP 3',
     title: '희망 조건 점수로 공고를 골라요',
-    body: '자격을 충족하고 접수 중인 공고만 후보로 두고, 내가 고른 우선순위로 점수를 매겨 TOP 3와 추천 이유를 보여줘요.',
+    body: '자격을 충족하고 접수 중이거나 예정인 공고를 후보로 두고, 내가 고른 우선순위로 점수를 매겨 TOP 3와 추천 이유를 보여줘요.',
   },
   {
     id: 'policy',
@@ -43,7 +43,7 @@ const TABS = [
     id: 'listing',
     label: '04 참고용 공고',
     title: '조건에 맞는 공고도 함께 모아요',
-    body: '지역과 월 임대료 상한에 맞는 공고를 함께 보여주고, 마감된 공고는 접수 마감 · 참고용으로 표시해요.',
+    body: 'TOP 3에 들지 않은 공고도 빠진 이유와 함께 보여주고, 마감된 공고도 참고용으로 표시해요.',
   },
 ]
 
@@ -272,20 +272,20 @@ function ListingPanel() {
     <>
       <div className="flex items-center justify-between">
         <span className="text-[18px] font-bold">참고용 공고</span>
-        <span className="text-[13px] text-fit-muted">오산시 · 월 임대료 상한 기준</span>
+        <span className="text-[13px] text-fit-muted">경기 남부 · 월 임대료 상한 기준</span>
       </div>
       <div className="mt-4 rounded-[14px] border border-fit-line2 px-[22px] py-5">
         <div className="flex justify-between gap-3">
-          <p className="text-[13px] text-fit-muted">행복주택 · 전용 21.5㎡</p>
-          <span className="rounded-full bg-fit-line px-2.5 py-0.5 text-[12px] font-semibold text-fit-muted">접수 마감 · 참고용</span>
+          <p className="text-[13px] text-fit-muted">행복주택 · 청년 계층</p>
+          <span className="rounded-full bg-fit-line px-2.5 py-0.5 text-[12px] font-semibold text-fit-muted">참고용 예시</span>
         </div>
-        <p className="mt-1.5 text-[20px] font-bold">오산가장 경기행복주택</p>
-        <p className="mt-1 text-[14px] text-fit-muted">경기도 오산시 가장산업동로 38</p>
+        <p className="mt-1.5 text-[20px] font-bold">수원당수 1, 2단지 행복주택</p>
+        <p className="mt-1 text-[14px] text-fit-muted">경기도 수원시 권선구 당수1로 15</p>
         <dl className="mt-4 grid grid-cols-3 gap-3 [font-feature-settings:'tnum']">
           {[
-            ['보증금', '2,618만원'],
-            ['월 임대료', '12만 2,170원'],
-            ['접수', '05.04 ~ 05.08'],
+            ['보증금', '2,448만원'],
+            ['월 임대료', '10만 8,120원'],
+            ['접수', '11.30 ~ 12.02'],
           ].map(([term, value]) => (
             <div key={term} className="rounded-[10px] bg-fit-bg px-3.5 py-3">
               <dt className="text-[12px] text-fit-muted">{term}</dt>
@@ -295,7 +295,7 @@ function ListingPanel() {
         </dl>
       </div>
       <p className="mt-3.5 text-[14px] leading-[1.6] text-fit-muted">
-        TOP 3는 접수 중인 공고만 고르고, 참고용 목록은 마감 공고도 함께 보여줘요.
+        TOP 3는 접수 중·예정 공고에서 고르고, 참고용 목록은 마감 공고도 함께 보여줘요.
       </p>
     </>
   )
@@ -408,7 +408,7 @@ export default function MainPage() {
         <div className="px-6">
           <h1 id="hero-title" className={`${serifTitle} text-[clamp(2.5rem,4.8vw,4.25rem)] leading-[1.2] tracking-[-0.035em]`}>
             <span className="block">입력 한 번으로 보는</span>
-            <span className="block">오산 청년임대 자격</span>
+            <span className="block">청년 공공임대 자격</span>
           </h1>
           <p className="mx-auto mt-5 max-w-[44ch] text-[18px] leading-[1.6] text-fit-muted">
             항목별 자격 판정부터 정책 추천, 공고 TOP 3까지 이어서 보여줘요. 가입 없이 바로 써요.
