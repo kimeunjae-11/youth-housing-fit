@@ -38,11 +38,21 @@ export const RENTAL_PREFERENCE_OPTIONS = [
 // 동 단위 지역은 공고 데이터에 동 정보(district)가 아직 없어 항상 0건이 나온다.
 // 데이터가 채워지기 전까지 선택하지 못하게 막아 둔다. (disabled: true 를 지우면 다시 열림)
 export const REGION_OPTIONS = [
-  { value: 'all', label: '오산시 전체' },
-  { value: 'segyo1', label: '오산시 세교1지구 (준비 중)', disabled: true },
-  { value: 'segyo2', label: '오산시 세교2지구 (준비 중)', disabled: true },
-  { value: 'wondong', label: '오산시 원동 / 오산역 인근 (준비 중)', disabled: true },
-  { value: 'gajang', label: '오산시 가장동 / 갈곶동 (준비 중)', disabled: true },
+  { value: 'all', label: '경기 남부 전체' },
+  { value: '경기 오산시', label: '오산시' },
+  { value: '경기 수원시', label: '수원시' },
+  { value: '경기 평택시', label: '평택시' },
+  { value: '경기 이천시', label: '이천시' },
+  { value: '경기 안양시', label: '안양시' },
+  { value: '경기 의왕시', label: '의왕시' },
+  { value: '경기 안산시', label: '안산시' },
+  { value: '경기 안성시', label: '안성시' },
+  { value: '경기 화성시', label: '화성시' },
+  { value: '경기 용인시', label: '용인시' },
+  { value: '경기 성남시', label: '성남시' },
+  { value: '경기 군포시', label: '군포시' },
+  { value: '경기 광명시', label: '광명시' },
+  { value: '경기 시흥시', label: '시흥시' },
 ]
 
 // 희망 조건 우선순위: 순위(1~3)마다 아래 항목 중 하나를 고른다. (선택 입력)

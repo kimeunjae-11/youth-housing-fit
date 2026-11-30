@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { fetchRecommendations, fetchRankedRecommendations } from '../api/recommendations.js'
+import { fetchRealRecommendations } from '../api/recommendations.js'
 import StateMessage, { softButtonClass } from '../components/StateMessage.jsx'
 import ListingCard from '../components/recommend/ListingCard.jsx'
 import { LISTING_GRID } from '../components/recommend/listingGrid.js'
@@ -9,7 +9,6 @@ import { card, sectionLabel, serifTitle } from '../components/ui.js'
 import { REGION_OPTIONS } from '../constants/condition.js'
 import { formatDate } from '../utils/format.js'
 import { SCORE_LABELS } from '../utils/scoreLabels.js'
-import { buildRankingNotices } from '../utils/rankingNotices.js'
 import { buildRankingInput } from '../utils/rankingInput.js'
 
 const FALLBACK_ERROR_MESSAGE = '추천 공고를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'
@@ -63,37 +62,55 @@ const chip = 'flex items-center gap-1.5 rounded-full border border-fit-line2 bg-
 
 function RecommendContent({ condition }) {
   const navigate = useNavigate()
-  const [attempt, setAttempt] = useState(0)
-  const [state, setState] = useState({ status: 'loading' })
   const [sortKey, setSortKey] = useState('rent')
-
-  useEffect(() => {
-    let cancelled = false
-    fetchRecommendations(condition)
-      .then((data) => {
-        if (!cancelled) setState({ status: 'success', data })
-      })
-      .catch((error) => {
-        if (!cancelled) setState({ status: 'error', message: error?.message || FALLBACK_ERROR_MESSAGE })
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [condition, attempt])
-
-  const { status, data, message } = state
-  const items = data?.items
 
   // 맞춤 추천 TOP 3. 참고용 공고 목록을 받은 뒤 추천 점수 API에 넘긴다.
   // TODO: 공고별 자격판정 API가 나오면 judgments 를 채우고, 엑셀 공고가 연결되면 notices 입력을 바꾼다.
   const [rankingState, setRankingState] = useState({ status: 'loading' })
   const [rankingAttempt, setRankingAttempt] = useState(0)
   const rankingWeights = useMemo(() => buildRankingInput(condition).weights, [condition])
+  const { status, message } = rankingState
+const data = { dataDate: '2026-11-27' }
+
+const items = useMemo(() => {
+  const result = rankingState.result
+
+  if (!result) return []
+
+  const groups = [
+    ...result.needs_review,
+    ...result.ineligible,
+    ...result.unverified,
+    ...result.closed
+  ]
+
+  return groups.map((notice) => ({
+    id: notice.id,
+    name: notice.name,
+    address: notice.address ?? notice.region,
+    area: notice.area_sqm ?? null,
+    deposit: notice.deposit ?? null,
+    referenceRent: notice.applicable_monthly_rent ?? null,
+    applicableRent: null,
+    priceLabel: '계층별 임대조건 참고 가격',
+    recruitStart: notice.application_start,
+    recruitEnd: notice.application_end,
+    recruitmentStatus: notice.notice_status,
+    statusLabel: {
+      open: '접수 중',
+      upcoming: '접수 예정',
+      closed: '접수 마감'
+    }[notice.notice_status] ?? '확인 필요',
+    noticeUrl: notice.notice_url,
+    cautions: [
+      '실제 신청 자격 및 적용 임대조건은 추가 확인이 필요해요.'
+    ]
+  }))
+}, [rankingState.result])
 
   useEffect(() => {
-    if (!items) return
     let cancelled = false
-    fetchRankedRecommendations(buildRankingNotices(items), {}, condition)
+    fetchRealRecommendations(condition)
       .then((result) => {
         if (!cancelled) setRankingState({ status: 'success', result })
       })
@@ -103,7 +120,7 @@ function RecommendContent({ condition }) {
     return () => {
       cancelled = true
     }
-  }, [items, condition, rankingAttempt])
+  }, [condition, rankingAttempt])
 
   const retryRanking = () => {
     setRankingState({ status: 'loading' })
@@ -127,10 +144,7 @@ function RecommendContent({ condition }) {
     return rents.length > 1 ? Math.min(...rents) : null
   }, [items])
 
-  const retry = () => {
-    setState({ status: 'loading' })
-    setAttempt((count) => count + 1)
-  }
+  const retry = retryRanking
   const goBackToCondition = () => navigate('/condition', { state: { condition } })
 
   const sortSelect = (
@@ -188,13 +202,13 @@ function RecommendContent({ condition }) {
       </section>
 
       <div className="mt-10 flex flex-col gap-14">
-        {status === 'success' && items.length > 0 && (
+        {(
           <TopRecommendations
             state={rankingState}
             weights={rankingWeights}
             onRetry={retryRanking}
             onEdit={goBackToCondition}
-            referenceCount={items.length}
+            referenceCount={items?.length ?? 0}
           />
         )}
 

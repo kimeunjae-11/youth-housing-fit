@@ -7,11 +7,14 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 from service import judge, recommend, read
 from recommendation_rank import rank_notices
 from housing_recommender import recommend as recommend_policy, load_income_tables
+from notice_adapter import recommend_real_notices
 
-
-# 지은이: 청년 주거정책 추천에 필요한 소득 기준 데이터
+# 청년 주거정책 추천에 필요한 소득 기준 데이터
 POLICY_INCOME_TABLES = load_income_tables(
-    os.getenv('POLICY_INCOME_TABLE_FILE')
+    os.getenv(
+        'POLICY_INCOME_TABLE_FILE',
+        str(Path(__file__).resolve().parent.parent / 'data' / 'income_table.json')
+    )
 )
 
 
@@ -98,16 +101,23 @@ def application(env, start_response):
 
     # 기존 API + 지은이 정책 추천 + 유빈 공고 TOP 3 추천
     routes = {
-        '/api/eligibility': judge,
-        '/api/recommendations': recommend,
-        '/api/policy-recommendations': policy_recommendations,
-        '/api/recommendation-preview': lambda p: rank_notices(
-            p['notices'],
-            p['judgments'],
-            p['preferences'],
-            p.get('weights')
-        ),
-    }
+    '/api/eligibility': judge,
+    '/api/recommendations': recommend,
+    '/api/policy-recommendations': policy_recommendations,
+    '/api/recommendation-preview': lambda p: rank_notices(
+        p['notices'],
+        p['judgments'],
+        p['preferences'],
+        p.get('weights')
+    ),
+    '/api/real-recommendations': lambda p: recommend_real_notices(
+        p['profile'],
+        p['preferences'],
+        p.get('category', '청년'),
+        p.get('has_income'),
+        p.get('weights')
+    ),
+}
 
     if path not in routes:
         return respond(

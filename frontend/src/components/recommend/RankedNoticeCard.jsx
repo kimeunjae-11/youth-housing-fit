@@ -97,7 +97,8 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
             {area != null && ` · 전용 ${area}㎡`}
           </p>
           <p className="mt-2 text-[13px] text-fit-muted">
-            접수 중{end && ` · ${formatDate(end)} 마감`}
+            {notice.notice_status === 'upcoming' ? '접수 예정' : '접수 중'}
+            {end && ` · ${formatDate(end)} 마감`}
             {remaining && (
               <>
                 {' · '}

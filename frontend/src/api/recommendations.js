@@ -79,3 +79,42 @@ export async function fetchRankedRecommendations(
 
   return result
 }
+
+export async function fetchRealRecommendations(condition) {
+  const { preferences, weights } = buildRankingInput(condition)
+
+  // 사용자 입력값을 자격판정 형식으로 변환
+  const profile = {
+    age_years: condition.age,
+    monthly_income_krw: condition.income * 10000,
+    total_assets_krw: condition.assets * 10000,
+    married: condition.marital_status === 'married',
+    applicant_owns_home:
+      condition.homeless_status === 'homeless' ? false : null,
+    owns_vehicle:
+      condition.car_value == null
+        ? null
+        : condition.car_value > 0,
+    vehicle_value_krw:
+      condition.car_value == null
+        ? null
+        : condition.car_value * 10000,
+    has_subscription:
+      condition.subscription_account === 'active'
+  }
+
+  return await postJson(
+    '/api/real-recommendations',
+    {
+      profile,
+      preferences,
+      weights,
+      category: '청년',
+      has_income:
+        condition.income == null
+          ? null
+          : condition.income > 0
+    },
+    '실제 공고 추천 결과를 불러오지 못했어요.'
+  )
+}

@@ -38,7 +38,7 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
           <h2 id="top3-heading" className="text-[20px] font-bold">
             추천 TOP 3
           </h2>
-          <p className="text-[13px] text-fit-muted">자격을 충족하고 접수 중인 공고만 골랐어요 · 원 안 숫자는 항목별 점수, 오른쪽은 가중평균</p>
+          <p className="text-[13px] text-fit-muted">자격을 충족하고 접수 중이거나 접수 예정인 공고만 골랐어요 · 원 안 숫자는 항목별 점수, 오른쪽은 가중평균</p>
         </div>
         {referenceCount > 0 && (
           <a href="#reference" className="inline-flex min-h-[44px] items-center gap-1.5 text-[15px] font-semibold text-fit-deep underline-offset-4 hover:underline">
@@ -75,7 +75,7 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
               <span className="block">공고가 없어요</span>
             </h3>
             <p className="mt-3 text-[16px] leading-[1.7] text-fit-muted">
-              TOP 3는 자격을 충족하고 접수 중인 공고만 골라요. 지금 연결된 공고 중에는 해당하는 공고가 없어요.
+              TOP 3는 자격을 충족하고 접수 중이거나 접수 예정인 공고만 골라요. 지금 연결된 공고 중에는 해당하는 공고가 없어요.
             </p>
             {summary && (
               <p className="mt-4 inline-flex rounded-full bg-fit-line px-3 py-1.5 text-[14px] font-semibold text-fit-muted">

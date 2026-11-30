@@ -69,6 +69,7 @@ export function buildRankingInput(condition) {
   const deposit = optionalNumber(condition.max_deposit)
 
   const preferences = {
+    rental_preference: condition.rental_preference || null,
     // 오산시 전체는 특정 지역 선호로 점수화하지 않음
     region:
       condition.region === 'all'
