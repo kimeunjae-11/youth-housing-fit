@@ -53,7 +53,7 @@ function ScoreRing({ label, value }) {
  * 추천 TOP 3 한 줄. 순위 숫자 / 공고 정보 / 항목별 점수 원 / 추천 점수 / 펼치기.
  * 펼치면 보증금·월 임대료·면적·마감과 추천 이유, 공고문 링크가 나온다.
  */
-export default function RankedNoticeCard({ notice, rank, weights, expanded, onToggle }) {
+export default function RankedNoticeCard({ notice, rank, weights, budget, expanded, onToggle }) {
   const {
     id,
     name,
@@ -70,12 +70,16 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
     review_items: reviewItems = [],
   } = notice
   const needsReview = top3Status === 'needs_review'
+  // 예산 상한을 넘는 항목은 백엔드에서 0점 처리된다. 추천에서는 빼지 않고 초과 사실을 함께 보여준다.
+  const overRent = budget?.rent != null && rent != null && rent > budget.rent
+  const overDeposit = budget?.deposit != null && deposit != null && deposit > budget.deposit
+  const overLabels = [overRent && '월 임대료', overDeposit && '보증금'].filter(Boolean)
   const rows = scoreRows(breakdown, weights)
   const remaining = dday(end)
   const detailId = `notice-detail-${id}`
   const stats = [
-    ['보증금', deposit != null ? formatKrw(deposit) : '미확인'],
-    ['월 임대료', rent != null ? formatKrw(rent) : '미확인'],
+    ['보증금', deposit != null ? formatKrw(deposit) : '미확인', overDeposit],
+    ['월 임대료', rent != null ? formatKrw(rent) : '미확인', overRent],
     ['전용면적', area != null ? `${area}㎡` : '미확인'],
     ['접수 마감', end ? formatDate(end).slice(5) : '미확인'],
     ['남은 기간', remaining ?? '미확인'],
@@ -116,6 +120,11 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
               </>
             )}
           </p>
+          {overLabels.length > 0 && (
+            <p className="mt-1.5 text-[13px] font-semibold text-error">
+              입력한 상한 초과: {overLabels.join(', ')} (해당 항목 0점)
+            </p>
+          )}
         </div>
         {rows.length > 0 && (
           <div className="flex gap-2" aria-label="항목별 점수">
@@ -151,10 +160,13 @@ export default function RankedNoticeCard({ notice, rank, weights, expanded, onTo
       {expanded && (
         <div id={detailId} className="mx-7 mb-6 flex flex-wrap items-center gap-x-0 gap-y-4 rounded-xl bg-fit-bg px-1 py-[18px]">
           <dl className="flex flex-wrap [font-feature-settings:'tnum']">
-            {stats.map(([term, value], index) => (
+            {stats.map(([term, value, over], index) => (
               <div key={term} className={`flex flex-col-reverse px-5 py-1 ${index ? 'border-l border-fit-line2' : ''}`}>
-                <dt className="mt-0.5 text-[12px] text-fit-muted">{term}</dt>
-                <dd className="text-[18px] font-bold">{value}</dd>
+                <dt className={`mt-0.5 text-[12px] ${over ? 'font-semibold text-error' : 'text-fit-muted'}`}>
+                  {term}
+                  {over && ' · 상한 초과'}
+                </dt>
+                <dd className={`text-[18px] font-bold ${over ? 'text-error' : ''}`}>{value}</dd>
               </div>
             ))}
           </dl>
