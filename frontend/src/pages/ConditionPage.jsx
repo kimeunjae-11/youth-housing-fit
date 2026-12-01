@@ -26,8 +26,7 @@ import {
   toFormValues,
   toPayload,
   validateCondition,
-  validateStep,
-} from '../constants/condition.js'
+  validateStep, NOTICE_DATA_DATE } from '../constants/condition.js'
 
 // 단계별 화면 제목 (CONDITION_STEPS 순서와 같다)
 const STEP_HEADINGS = ['기본 정보를 알려주세요', '소득과 자산을 입력해 주세요', '어떤 집을 찾고 있나요?']
@@ -161,7 +160,7 @@ function SummaryPanel({ values, health }) {
       </section>
       <p className="px-1 text-[13px] leading-[1.6] text-fit-muted">
         비교 기준: {PREVIEW_SOURCE}. 최종 판정은 다음 화면에서 공고 규칙까지 함께 확인해요.
-        {health.status === 'ok' && ` 공고 데이터 기준일 ${formatDate(health.dataAsOf)}.`}
+        {` 추천 공고 데이터 확인일 ${formatDate(NOTICE_DATA_DATE)}.`}
       </p>
       {health.status === 'down' && (
         <p role="alert" className="rounded-xl bg-error-container px-4 py-3 text-[14px] font-medium text-on-error-container">

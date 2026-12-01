@@ -6,7 +6,7 @@ import ListingCard from '../components/recommend/ListingCard.jsx'
 import { LISTING_GRID } from '../components/recommend/listingGrid.js'
 import TopRecommendations from '../components/recommend/TopRecommendations.jsx'
 import { card, sectionLabel, serifTitle } from '../components/ui.js'
-import { REGION_OPTIONS, RENTAL_PREFERENCE_OPTIONS } from '../constants/condition.js'
+import { NOTICE_DATA_DATE, REGION_OPTIONS, RENTAL_PREFERENCE_OPTIONS } from '../constants/condition.js'
 import { formatDate } from '../utils/format.js'
 import { SCORE_LABELS } from '../utils/scoreLabels.js'
 import { buildRankingInput } from '../utils/rankingInput.js'
@@ -217,6 +217,10 @@ const items = useMemo(() => {
             onRetry={retryRanking}
             onEdit={goBackToCondition}
             referenceCount={items?.length ?? 0}
+            budget={{
+              rent: condition.max_rent != null ? condition.max_rent * 10000 : null,
+              deposit: condition.max_deposit != null ? condition.max_deposit * 10000 : null,
+            }}
           />
         )}
 
@@ -290,7 +294,7 @@ const items = useMemo(() => {
               ))}
             </div>
             <p className="border-t border-fit-line px-3.5 pb-5 pt-3.5 text-[13px] text-fit-muted">
-              금액은 내 계층에 맞는 임대조건 중 하나를 보여준 참고값이에요. 공고 데이터 기준일 {formatDate(rankingState.result?.data_date ?? '2026-11-27')}
+              금액은 내 계층에 맞는 임대조건 중 하나를 보여준 참고값이에요. 공고 데이터 기준일 {formatDate(rankingState.result?.data_date ?? NOTICE_DATA_DATE)}
             </p>
           </section>
         )}

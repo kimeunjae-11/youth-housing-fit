@@ -50,7 +50,7 @@ const TABS = [
 const STEPS = [
   { title: '조건 입력', items: ['나이, 혼인 상태, 무주택 여부', '월 평균 소득과 총 자산', '지역, 면적, 보증금, 마감 기한'] },
   { title: '자격 판정', items: ['항목별 충족·미충족·확인 필요', '비교한 기준값과 공고 원문 링크', '선호 임대 방식에 맞는 정책 추천'] },
-  { title: '추천 주택', items: ['접수 중인 공고 중 TOP 3', '항목별 점수와 추천 이유', '지역·월 임대료에 맞는 참고용 공고'] },
+  { title: '추천 주택', items: ['접수 중·예정 공고 중 TOP 3', '항목별 점수와 추천 이유', 'TOP 3 밖 공고와 빠진 이유'] },
 ]
 
 const FAQS = [
@@ -598,9 +598,9 @@ export default function MainPage() {
             <div className="flex-[0_1_220px]">
               <p className="text-[13px] text-[#BCAE9F]">데이터</p>
               <ul className="mt-3.5 flex flex-col gap-3 text-[15px] text-fit-bg">
-                <li>LH 행복주택 모집공고</li>
-                <li>GH 행복주택 모집공고</li>
-                <li>데이터 기준일 2026.10.15</li>
+                <li>LH·GH 경기 남부 모집공고</li>
+                <li>청년 주거정책 7종</li>
+                <li>공고 확인일 2026.11.27</li>
               </ul>
             </div>
             <div className="flex-[0_1_220px]">

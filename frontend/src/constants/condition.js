@@ -37,6 +37,9 @@ export const RENTAL_PREFERENCE_OPTIONS = [
 
 // 공고 데이터(data/gyeonggi-south-notices.json 지역현황, 2026-11-27)에 접수 중·예정 공고가 있는 시만 고를 수 있다.
 // 공고가 없거나 아직 수록하지 않은 시는 0건이 나오므로 막아 둔다. (disabled 를 지우면 다시 열림)
+// 경기 남부 공고 데이터(data/gyeonggi-south-notices.json) 확인일. 데이터를 갱신하면 같이 바꾼다.
+export const NOTICE_DATA_DATE = '2026-11-27'
+
 export const REGION_OPTIONS = [
   { value: 'all', label: '경기 남부 전체' },
   { value: '경기 수원시', label: '수원시' },

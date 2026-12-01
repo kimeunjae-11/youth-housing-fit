@@ -23,7 +23,7 @@ function excludedSummary(result) {
  * @param {{ state: { status: 'idle' | 'loading' | 'success' | 'error', result?: object, message?: string },
  *           weights: Record<string, number>, onRetry: () => void, onEdit: () => void, referenceCount: number }} props
  */
-export default function TopRecommendations({ state, weights, onRetry, onEdit, referenceCount }) {
+export default function TopRecommendations({ state, weights, onRetry, onEdit, referenceCount, budget }) {
   // 1위는 펼친 채로 시작한다
   const [open, setOpen] = useState({ 0: true })
   if (state.status === 'idle') return null
@@ -112,6 +112,7 @@ export default function TopRecommendations({ state, weights, onRetry, onEdit, re
                   notice={notice}
                   rank={index + 1}
                   weights={weights}
+                  budget={budget}
                   expanded={Boolean(open[index])}
                   onToggle={() => setOpen((prev) => ({ ...prev, [index]: !prev[index] }))}
                 />
