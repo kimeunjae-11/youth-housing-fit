@@ -1,3 +1,4 @@
+
 from datetime import date
 from service import read
 from housing_recommender import Assessment
@@ -67,6 +68,7 @@ def load_real_notices(today=None):
 
     return notices
 
+
 def filter_rental_conditions(notice, category, has_income=None):
     conditions = []
 
@@ -95,6 +97,7 @@ def filter_rental_conditions(notice, category, has_income=None):
         conditions.append(rental)
 
     return conditions
+
 
 def assess_youth_rule(rule, profile):
     result = Assessment()
@@ -148,7 +151,7 @@ def assess_youth_rule(rule, profile):
             '청약저축'
         )
 
-        # 소득 기준 (본인 1인 가구 기준)
+    # 소득 기준 (본인 1인 가구 기준)
     if rule.get('소득적용') != '배제':
         income = profile.get('monthly_income_krw')
         income_limit = rule.get('소득상한_1인(원/월)')
@@ -174,13 +177,14 @@ def assess_youth_rule(rule, profile):
     for item in rule.get('미확인항목', []):
         result.check(None, item)
 
-        # 공고별 추가 확인 조건
+    # 공고별 추가 확인 조건
     if rule['공고ID'] == 'N18':
         result.check(None, '창업 관련 자격 및 증빙 확인')
     elif rule['공고ID'] in ('N12', 'N16'):
         result.check(None, '소득 심사 범위 및 세부조건 확인')
 
     return result
+
 
 def build_judgments(notices, profile):
     judgments = {}
@@ -208,6 +212,7 @@ def build_judgments(notices, profile):
 
     return judgments
 
+
 def build_ranking_candidates(notice, category, has_income=None):
     candidates = []
 
@@ -231,6 +236,7 @@ def build_ranking_candidates(notice, category, has_income=None):
         candidates.append(candidate)
 
     return candidates
+
 
 def select_best_candidate(
     notice, category, has_income, preferences,
@@ -267,6 +273,7 @@ def select_best_candidate(
 
     return candidates[0]
 
+
 def recommend_real_notices(
     profile, preferences, category='청년',
     has_income=None, weights=None, today=None
@@ -280,7 +287,7 @@ def recommend_real_notices(
     region = preferences.get('region')
 
     if region and region != 'all':
-     notices = [
+        notices = [
             notice for notice in notices
             if notice['region'] == region
         ]
@@ -322,11 +329,12 @@ def recommend_real_notices(
         else:
             candidates.append(notice)
 
-    # 기존 추천·분류·정렬 알고리즘 적용
+    # 실제 공고 추천에만 확인 필요 공고 추가 방식 적용
     return rank_notices(
         candidates,
         judgments,
         preferences,
         weights,
-        today
+        today,
+        include_review=True
     )
